@@ -1,98 +1,59 @@
-# Weekly Health Report — 2026-11-23
+# Weekly Health Report — 2026-12-21
 
-> Generated automatically. Covers repos: `adelelo13/agentlenz`, `adelelo13/dockwright-macos-agent`.
+> Generated automatically. Repos: `adelelo13/agentlenz`, `adelelo13/dockwright-macos-agent`.
 
----
+## Summary
 
-## adelelo13/agentlenz — ⚠️ WARNING
-
-### Git Hygiene
-- **Clean working tree** — no uncommitted changes, no stashes
-- **No stale branches** — only `main` exists (local + remote)
-- HEAD is in detached state from `refs/heads/main` (cosmetic, not blocking)
-- Recent activity: daily standup commits, latest `standup: 2026-11-23`
-
-### Dependency Health
-
-| Component | Status |
-|-----------|
---------|
-| `sdk/pyproject.toml` (`httpx>=0.27`, `pydantic>=2.0`, `anthropic>=0.40`, `openai>=1.50`) | ✅ Loose version pins — no outdated alerts |
-| `backend/pyproject.toml` (`fastapi>=0.115`, `sqlalchemy>=2.0`, etc.) | ✅ Loose version pins — no outdated alerts |
-| `dashboard/package.json` | ❌ **20 vulnerabilities (1 critical, 9 high, 9 moderate, 1 low)** |
-
-**Dashboard critical/high vulnerabilities (run `npm audit fix`):**
-- 🔴 **CRITICAL** `next@16.2.1` — Denial of Service with Server Components (update to 16.4.6 available)
-- 🟠 **HIGH** `zod` — Memory exhaustion via oversized constraint validation
-- 🟠 **HIGH** `postcss` — XSS via unescaped `</style>` in CSS stringifier
-- 🟠 **HIGH** `nanoid` — Non-secure generators can loop indefinitely
-- 🟠 **HIGH** `js-yaml`, `brace-expansion`, `picomatch`, `source-map-js`, `sharp`, `browserslist` — various DoS issues
-- Dashboard `node_modules` are not installed in repo (CI must install them)
-
-**Available updates:**
-- `next` 16.2.1 → 16.4.6 (patch, fixes critical vuln)
-- `react` / `react-dom` 19.2.4 → 19.3.1
-- `@tanstack/react-query` → 5.108.3
-
-### Code Quality
-- **TODO/FIXME/HACK:** 0 (clean across all `.py`, `.ts`, `.js` files)
-- Dashboard lint: ✅ No errors
-
-### Test Status
-| Suite | Result |
-|-------|
---------|
-| `sdk/` pytest | ✅ **25 passed, 1 skipped** (0.06s) |
-| `backend/` pytest | ✅ **17 passed** (0.36s) |
-| `dashboard/` | ⚠️ No test script configured in `package.json` |
-
-### Notes
-- Dashboard has no test script. Consider adding `jest` or `vitest` and a `"test"` npm script.
-- Atexit warning in SDK tests: `agentlenz.init()` not called in one test path — benign but noisy.
+| Repo | Health |
+|---|---|
+| agentlenz | ⚠️ warning |
+| dockwright-macos-agent | ⚠️ warning |
 
 ---
 
-## adelelo13/dockwright-macos-agent — ✅ HEALTHY
+## agentlenz — ⚠️ warning
 
-### Git Hygiene
-- **Clean working tree** — no uncommitted changes, no stashes
-- **No stale branches** — only `main` exists (local + remote)
-- HEAD is in detached state from `refs/heads/main` (cosmetic)
-- Recent activity: active development — UIAutomationTool updates, UI/Unicode fixes
+**Stale branches**
+- Local: none (only `main`).
+- Remote: 13 branches; 11 are `standup-*` branches and 1 is `claude/temp-meters-dab-pots-lcvi3w`. Most are likely merged or abandoned and can be pruned (remote merge status not verified because the clone holds only `main`).
 
-### Dependency Health
-- No `Package.swift` / SPM dependencies (project uses Apple frameworks only — by design per CLAUDE.md)
-- No external package manager files to audit
+**Dependencies**
+- `backend/pyproject.toml` and `sdk/pyproject.toml` use open lower bounds (`>=`); `uv.lock` pins versions. No outdated-check tool was run for Python.
+- `dashboard/package.json` (`npm outdated`): next 16.2.1 → 16.5.3, react / react-dom 19.2.4 → 19.3.1, @tanstack/react-query and recharts have minor bumps.
 
-### Code Quality
-- **104 Swift files**
-- **TODO/FIXME/HACK:** 0 (clean)
+**Code quality**: 0 TODO/FIXME/HACK in .py/.ts/.js/.swift.
 
-### Test Status
-- No test suite (`swift test` not applicable — Xcode project, no `Package.swift`)
-- Build verification requires macOS + Xcode (not runnable in this environment)
+**Tests** (run via `uv run --extra dev pytest`)
+- backend: 17 passed
+- sdk: 25 passed, 1 skipped. An atexit `EventClient.flush` raises `RuntimeError: Call agentlenz.init()` at interpreter exit (noisy, not a failure).
+- dashboard: no test script.
+- Note: backend pytest-asyncio warns that `asyncio_default_fixture_loop_scope` is unset.
 
-### Binary Assets in Git (notable sizes)
-| File | Size |
-|------|
-------|
-| `assets/demo.mov` | 1.5 MB |
-| `Dockwright/Resources/Models/embedding_model.onnx` | 1.3 MB |
-| `Dockwright/Resources/Models/hey_jarvis_v0.1.onnx` | 1.2 MB |
-| `Dockwright/Resources/Models/melspectrogram.onnx` | 1.0 MB |
-| `assets/screenshot-*.png` | ~1.2 MB total |
-
-ONNX models (~3.5 MB) and demo video (~1.5 MB) are tracked in git. Consider Git LFS if the repo grows further.
+**Git hygiene**
+- Working tree clean, 0 stashes.
+- 50 `__pycache__/*.pyc` files are tracked in git; add them to `.gitignore` and `git rm --cached` them.
+- ~130 `standup-*.md` files cluttering the repo root; consider moving them to `docs/standups/`.
+- Largest tracked files are lockfiles (408 KB max). No large binaries.
 
 ---
 
-## Action Items
+## dockwright-macos-agent — ⚠️ warning
 
-| Priority | Repo | Action |
-|----------|
-------|
---------|
-| 🔴 High | agentlenz/dashboard | Run `npm audit fix` and update `next` to 16.4.6 to resolve critical DoS CVE |
-| 🟠 Medium | agentlenz/dashboard | Add a test script (`vitest` or similar) to `package.json` |
-| 🟡 Low | agentlenz/dashboard | Run `npm install` and commit `node_modules` to lockfile consistency check in CI |
-| 🟡 Low | dockwright-macos-agent | Consider Git LFS for ONNX models and demo video if repo size becomes a concern |
+**Stale branches**: local only `main`. Remote has `fix/bug-audit-v1`, which is not merged into `main`; review it and merge or delete.
+
+**Dependencies**: no Package.swift, package.json, requirements.txt or pyproject.toml (Xcode project with no SPM packages, as intended).
+
+**Code quality**: 0 TODO/FIXME/HACK.
+
+**Tests**: no test suite exists (no test target or test files) and `swift test` / `xcodebuild` cannot run on this Linux host. Not verified by this run.
+
+**Git hygiene**: working tree clean, 0 stashes. Largest tracked files are `assets/demo.mov` (1.5 MB) and ONNX models (about 1.2 MB each). Nothing alarming.
+
+---
+
+## Recommended actions
+1. Untrack committed `__pycache__` files in agentlenz.
+2. Prune stale remote `standup-*` and `claude/temp-*` branches.
+3. Review or merge `fix/bug-audit-v1` in dockwright-macos-agent.
+4. Add a test target to dockwright-macos-agent.
+5. Consider upgrading Next.js and React in the dashboard.
