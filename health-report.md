@@ -1,98 +1,53 @@
-# Weekly Health Report — 2026-11-23
+# Weekly Health Report — 2026-12-28
 
-> Generated automatically. Covers repos: `adelelo13/agentlenz`, `adelelo13/dockwright-macos-agent`.
-
----
-
-## adelelo13/agentlenz — ⚠️ WARNING
-
-### Git Hygiene
-- **Clean working tree** — no uncommitted changes, no stashes
-- **No stale branches** — only `main` exists (local + remote)
-- HEAD is in detached state from `refs/heads/main` (cosmetic, not blocking)
-- Recent activity: daily standup commits, latest `standup: 2026-11-23`
-
-### Dependency Health
-
-| Component | Status |
-|-----------|
---------|
-| `sdk/pyproject.toml` (`httpx>=0.27`, `pydantic>=2.0`, `anthropic>=0.40`, `openai>=1.50`) | ✅ Loose version pins — no outdated alerts |
-| `backend/pyproject.toml` (`fastapi>=0.115`, `sqlalchemy>=2.0`, etc.) | ✅ Loose version pins — no outdated alerts |
-| `dashboard/package.json` | ❌ **20 vulnerabilities (1 critical, 9 high, 9 moderate, 1 low)** |
-
-**Dashboard critical/high vulnerabilities (run `npm audit fix`):**
-- 🔴 **CRITICAL** `next@16.2.1` — Denial of Service with Server Components (update to 16.4.6 available)
-- 🟠 **HIGH** `zod` — Memory exhaustion via oversized constraint validation
-- 🟠 **HIGH** `postcss` — XSS via unescaped `</style>` in CSS stringifier
-- 🟠 **HIGH** `nanoid` — Non-secure generators can loop indefinitely
-- 🟠 **HIGH** `js-yaml`, `brace-expansion`, `picomatch`, `source-map-js`, `sharp`, `browserslist` — various DoS issues
-- Dashboard `node_modules` are not installed in repo (CI must install them)
-
-**Available updates:**
-- `next` 16.2.1 → 16.4.6 (patch, fixes critical vuln)
-- `react` / `react-dom` 19.2.4 → 19.3.1
-- `@tanstack/react-query` → 5.108.3
-
-### Code Quality
-- **TODO/FIXME/HACK:** 0 (clean across all `.py`, `.ts`, `.js` files)
-- Dashboard lint: ✅ No errors
-
-### Test Status
-| Suite | Result |
-|-------|
---------|
-| `sdk/` pytest | ✅ **25 passed, 1 skipped** (0.06s) |
-| `backend/` pytest | ✅ **17 passed** (0.36s) |
-| `dashboard/` | ⚠️ No test script configured in `package.json` |
-
-### Notes
-- Dashboard has no test script. Consider adding `jest` or `vitest` and a `"test"` npm script.
-- Atexit warning in SDK tests: `agentlenz.init()` not called in one test path — benign but noisy.
+Repos covered: `adelelo13/agentlenz`, `adelelo13/dockwright-macos-agent`
 
 ---
 
-## adelelo13/dockwright-macos-agent — ✅ HEALTHY
+## agentlenz — ✅ healthy
 
-### Git Hygiene
-- **Clean working tree** — no uncommitted changes, no stashes
-- **No stale branches** — only `main` exists (local + remote)
-- HEAD is in detached state from `refs/heads/main` (cosmetic)
-- Recent activity: active development — UIAutomationTool updates, UI/Unicode fixes
+| Check | Result |
+|---|---|
+| Stale branches | None. Only `main` (local and `origin/main`). |
+| Git hygiene | Clean tree, no stashes, no files over 1 MB. Latest commit `standup: 2026-12-28`. |
+| TODO/FIXME/HACK | 0 in `.swift/.py/.ts/.js` files. |
+| Tests: `sdk` | 25 passed, 1 skipped. |
+| Tests: `backend` | 17 passed. |
+| Tests: `dashboard` | No test script defined. |
 
-### Dependency Health
-- No `Package.swift` / SPM dependencies (project uses Apple frameworks only — by design per CLAUDE.md)
-- No external package manager files to audit
+**Dependencies**
+- `backend/pyproject.toml` and `sdk/pyproject.toml` use loose `>=` pins. A fresh install resolved with no conflicts, and `pip list --outdated` flagged none of the declared packages.
+- `dashboard/package.json` has these updates available (`node_modules` isn't installed here, so this comes from `npm outdated`):
+  - `next` 16.2.1 → 16.5.3. The dependency is pinned exactly, with `eslint-config-next` pinned to match.
+  - `react` and `react-dom` 19.2.4 → 19.3.1. Both are pinned exactly.
+  - `@tanstack/react-query` and `recharts` are within their caret ranges, and the lockfile can move them to 5.109.0 and 3.11.3.
+  - Recommendation: bump `next`, `react` and `react-dom` when convenient.
 
-### Code Quality
-- **104 Swift files**
-- **TODO/FIXME/HACK:** 0 (clean)
-
-### Test Status
-- No test suite (`swift test` not applicable — Xcode project, no `Package.swift`)
-- Build verification requires macOS + Xcode (not runnable in this environment)
-
-### Binary Assets in Git (notable sizes)
-| File | Size |
-|------|
-------|
-| `assets/demo.mov` | 1.5 MB |
-| `Dockwright/Resources/Models/embedding_model.onnx` | 1.3 MB |
-| `Dockwright/Resources/Models/hey_jarvis_v0.1.onnx` | 1.2 MB |
-| `Dockwright/Resources/Models/melspectrogram.onnx` | 1.0 MB |
-| `assets/screenshot-*.png` | ~1.2 MB total |
-
-ONNX models (~3.5 MB) and demo video (~1.5 MB) are tracked in git. Consider Git LFS if the repo grows further.
+**Notes**
+- The repo root holds about 140 `standup-*.md` files. Moving them into `docs/standups/` would reduce clutter.
 
 ---
 
-## Action Items
+## dockwright-macos-agent — ⚠️ warning
 
-| Priority | Repo | Action |
-|----------|
-------|
---------|
-| 🔴 High | agentlenz/dashboard | Run `npm audit fix` and update `next` to 16.4.6 to resolve critical DoS CVE |
-| 🟠 Medium | agentlenz/dashboard | Add a test script (`vitest` or similar) to `package.json` |
-| 🟡 Low | agentlenz/dashboard | Run `npm install` and commit `node_modules` to lockfile consistency check in CI |
-| 🟡 Low | dockwright-macos-agent | Consider Git LFS for ONNX models and demo video if repo size becomes a concern |
+| Check | Result |
+|---|---|
+| Stale branches | None. Only `main` (local and `origin/main`). |
+| Git hygiene | Clean tree, no stashes. Last commit 2026-04-06 (`chore: update UIAutomationTool`), so about 8 months with no activity. |
+| Large files | `assets/demo.mov` (1.5 MB) and three ONNX models, each about 1.1–1.3 MB, are committed in `Dockwright/Resources/Models/`. The sizes are modest. |
+| TODO/FIXME/HACK | 0 in the scanned file types, which matches the "no stubs" rule in CLAUDE.md. |
+| Dependencies | No `Package.swift`, `package.json`, `requirements.txt` or `pyproject.toml`. It is an Xcode project with Apple frameworks only, so there is nothing to check. |
+| Tests | Not run. This is a macOS/Xcode project and `swift` and `xcodebuild` aren't available on this Linux runner. |
+
+**Notes**
+- The warning is for inactivity and the untested status. Nothing is broken.
+- CLAUDE.md still says the deployment target should be changed to 14.0. Check that the change was made.
+
+---
+
+## Summary
+
+| Repo | Score |
+|---|---|
+| agentlenz | ✅ healthy |
+| dockwright-macos-agent | ⚠️ warning |
